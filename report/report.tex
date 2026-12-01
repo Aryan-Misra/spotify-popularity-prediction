@@ -1,0 +1,310 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue, citecolor=black, linkcolor=black}
+\graphicspath{{../figures/}}
+
+\begin{document}
+
+\title{What Makes a Song Popular?\\
+{\large Predicting the Popularity of Spotify Tracks from Their Audio Features}\\
+{\large CMSC 535: Final Project Report}}
+
+\author{\IEEEauthorblockN{Aryan Misra}
+\IEEEauthorblockA{Department of Computer Science\\
+Virginia Commonwealth University\\
+Richmond, VA, USA}}
+
+\maketitle
+
+\begin{abstract}
+Each song on a streaming service is summarized by a few audio metrics, which are calculated by machines, such as danceability, energy, valence, tempo, loudness and mode, as well as a popularity score derived from how many times the song has been played recently. The question this project seeks to answer is: how much of a song's popularity is accounted for and forecasted by those measurements? I tested four hypotheses on the public Spotify Tracks Dataset, which I cleaned to 81{,}343 unique songs across 114 genres. I did a comparison of logistic regression, random forests and gradient boosting using nested cross-validation, where each artist is on one side of every split. We discover that the individual audio properties are weakly correlated with popularity ($|\rho| \le 0.19$) and often have opposing correlations in different genres. Major and minor songs are similarly popular ($p = 0.20$), and a third of the variation is explained by genre ($\eta^2 = 0.33$). Most genres favor explicit songs, but hip-hop doesn't. The best model, gradient boosting on audio features + genre, had a ROC-AUC of 0.865 in nested cross-validation and 0.850 on a 16{,}269-song held-out test set, versus 0.71 for the audio features alone. This power is almost entirely in the hands of genre: inside a single genre, the median test AUC is only 0.66. The sound of a song may be a clue to its popularity, but the audience for which it was written speaks volumes.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Data science, music information retrieval, hit song science, Spotify, hypothesis testing, classification, gradient boosting, cross-validation
+\end{IEEEkeywords}
+
+\section{Introduction}
+While tens of thousands of new tracks enter the streaming services each day, only a few will be picked up. It's often a matter of the gut feeling of the artist, the producer and the label whether the acoustic or the full-band version should be released. What is the best speed to write at? Which song will be the single? Very little measurable data exists to show what aspects of music are correlated with listeners' uptake. The platforms already derive audio descriptors independently for each song and calculate them as standardized numbers, which is why there is a way to test this on a broader scale.
+
+A list of continuous features in the range $[0, 1]$ is provided for each song and covers danceability, energy, valence (musical positiveness), acousticness, instrumentalness, liveness and speechiness, as well as loudness (dB), tempo (bpm), estimated key, estimated mode (major or minor), time signature, and length of the track~\cite{spotifyapi}. The popularity of each track is rated on a scale of 0--100, with 100 being the most popular. The score is computed based on the count of the streams and the freshness of the streams. The ``predictors'' are objective, are calculated in the same way for each track, and are available for a very large sample, and the ``outcome'' is a direct measure of audience behavior. It is also an area where domain knowledge is important. Some of the expectations of the writer, in this instance a musician, may be expressed as hypotheses, which can then be checked with evidence, e.g., ``happy'' songs tend to be in major keys and are more popular to listen to than songs in minor keys, and danceability should be much more important in pop than in classical music. The key to the project is realizing where your intuition is correct, and where it is incorrect.
+
+The method is affected by two aspects of the problem. First, many factors other than the sound can influence the popularity of a song, e.g., artist popularity, marketing, the song ending up on playlists, or when it is released, so even a perfect model of the audio characteristics alone would not explain all of it. Second, there is a very clear correlation between popularity and genre. A mediocre pop song can be more successful than a wonderful Iranian folk song, simply because many more people play pop. It is necessary to differentiate between ``what audio properties are important'' and ``what genres have large audiences'', which is why the analysis is performed both within each genre and across all genres.
+
+\textbf{Research question.} Can we understand and predict tracks' popularity on Spotify, and what are the most important properties for it?
+
+\textbf{Targets.} (1)~Plot the relationships of each of the audio features with the popularity and see if those relationships change from genre to genre. (2)~Critically assess some hypotheses about music and popularity. (3)~Build and compare classifiers for classification of a track as ``popular'' (top 25\% of the popularity score), give their performance using suitable metrics and investigate which features are the most informative.
+
+\textbf{Hypotheses.} The level of significance used for all tests was $\alpha = 0.05$, and for multiple tests it was corrected by means of the Holm-Bonferroni method.
+\begin{itemize}
+  \item \textbf{H1 (sonic features).} $H_0$: a particular audio feature does not have any correlation with popularity ($\rho = 0$); $H_A$: $\rho \neq 0$. Spearman rank correlation, 10 tests (one for each continuous feature).
+  \item \textbf{H2 (key mode).} $H_0$: songs in major keys match songs in minor keys in popularity ($\mu_{\text{major}} = \mu_{\text{minor}}$); $H_A$: $\mu_{\text{major}} \neq \mu_{\text{minor}}$. Welch's $t$-test and Cohen's $d$.
+  \item \textbf{H3 (genre).} $H_0$: the mean popularity of each genre is equal; $H_A$: it is not equal. Data analyzed by one-way ANOVA and Kruskal-Wallis (because popularity is bounded and skewed), followed by Tukey HSD comparisons.
+  \item \textbf{H4 (predictability).} $H_0$: the AUC of a classifier built using audio features and genre is not greater than 0.5 (the random value); $H_A$: $\text{AUC} > 0.5$. Also, I thought a non-linear model (random forest or gradient boosting) would work better than logistic regression, compared on the cross-validation folds with a paired test.
+\end{itemize}
+
+\section{Method}
+All the numbers, tables and figures in this report come from a single Python script, from the raw CSV data file to the final numbers. The steps are shown in Fig.~\ref{fig:pipeline}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig1_pipeline}
+\caption{Pipeline of the project, from the raw data to the single check on the held-out test set.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Data}
+We use the public Spotify Tracks Dataset~\cite{dataset} as the data set. It contains 114{,}000 rows and 21 columns: identifiers (track, artists, album, name), a popularity score, an explicit-content flag, the audio features mentioned above, and a genre label, with exactly 1{,}000 rows for each of the 114 genres. The audio features are the Spotify Web API's features~\cite{spotifyapi}. These data are a 2022 snapshot, not a time series, and cannot give much information on how popularity has changed over time.
+
+\subsection{Pre-processing}
+There is 1 missing row (dropped), and there are 2 types of repeated songs in the data. First, the same track identifier can be listed under multiple genres. There are 40{,}900 rows that have an identifier that is also associated with another row, covering 16{,}641 tracks. After removing the 24{,}259 extra rows, the number of unique identifiers is 89{,}740. Secondly, the same song can be identified in multiple ways (such as album vs.\ single). There are 8{,}397 more identifiers that repeat the same song (name + artists), so I consider name + artists as one song. I use the most popular release for each song and assign all the genres that it has been tagged with (up to 9). This leaves 81{,}343 songs for H1, H2 and H4 and 100{,}209 (song, genre) pairs for H3 and the within-genre tests. I also (i)~converted the explicit flag and the categorical key, mode and time signature to numeric codes, (ii)~standardized the continuous features for the linear models, (iii)~encoded genre as 114 multi-hot columns, as a song can have multiple genres, and (iv)~added a sensitivity case for the 5.8\% of songs with a popularity of exactly 0, because that means ``no recent streams'' more than ``measured unpopularity''.
+
+\subsection{Hypothesis Testing}
+The effect size values (Spearman's $\rho$, Cohen's $d$, $\eta^2$, Cram\'er's $V$) are reported next to the $p$-values for H1--H3, which were tested as described in Section~I. Genre is a strong confounder, so H1, H2 and the explicit-content gap were also tested within 10 genres. All genres start with 1{,}000 rows, so I couldn't pick the ``most populous'' ones, and instead I picked ten well-known genres from different styles: pop, rock, hip-hop, country, classical, jazz, edm, r-n-b, latin and metal. I also made contingency tables and $\chi^2$ tests for mode, explicit and time signature vs.\ the popular label.
+
+\subsection{Feature Engineering and Selection}
+The explicit flag, time signature, key, mode, the ten continuous audio features and the 114 genre columns are the candidate predictors. To capture the ``typical but slightly different'' effect of Askin and Mauskapf~\cite{askin2017}, I added 11 engineered features: for each continuous feature, the song's value minus the median of the corresponding genre (e.g., the tempo of the song minus the median tempo for the song's genre), and a typicality distance, the root-mean-square of these differences after dividing each one by the standard deviation of its feature (e.g., the difference between the tempo of the song and the median tempo for the song's genre, divided by the standard deviation of the tempo feature, is one of its terms). The genre medians are not based on the labels or test songs, but on the audio of the development songs. I used the pairwise correlations between the features, the mutual information of each feature with the popular label, recursive feature elimination with cross-validation (RFECV) with a random forest, and the permutation importance of the final model for selection.
+
+\subsection{Models \& Training}
+The task is a binary classification problem, with popular being the positive class when the popularity of the song is 49 or higher (the upper quartile, 26.5\% of songs). I tried multiple different models: logistic regression (a linear baseline that is interpretable), a random forest, and gradient-boosted trees (scikit-learn's histogram gradient boosting) on 4 sets of features: audio only, genre only, audio + genre, and audio + genre + the engineered features. Comparing genre only with audio + genre determines what value the audio brings on top of genre. The secondary task was to regress the raw score (from 0 to 100) using ridge regression, a random forest and gradient boosting, reporting the MAE and $R^2$.
+
+\subsection{Assessment}
+A test set of 20\% (16{,}269 songs) was reserved prior to any modeling and only utilized once at the end. The other 80\% (65{,}074 songs, the development set) was used for all model selection. The test set and each cross-validation fold are stratified and grouped by the first artist listed, ensuring that the same artist is not included in both sets. The issue is that songs of an artist are going to be similar in terms of sound and popularity, so with a random split the model would learn the artist rather than the song. ROC-AUC is the primary metric, along with PR-AUC, precision, recall, F1, the Brier score and a calibration curve. Accuracy alone is not enough, since the majority class already gives an accuracy of 0.735. We compared models fold-by-fold using paired $t$-tests. A 95\% CI for the test AUC was calculated by a bootstrap that re-samples artists. We analyzed the test performance per genre to understand the shortcomings of the model.
+
+\subsection{Tuning}
+The numbers for the model comparison are all based on nested cross-validation: 5 outer folds for the estimate and, in each outer training part, 3 grouped inner folds for the search. Logistic regression was tuned over the regularization strength $C \in \{0.01, 0.1, 1, 10\}$. Gradient boosting and the random forest each had 8 random settings for the number of trees/iterations, depth/leaf count, minimum leaf size, learning rate and regularization. Class weighting (none or balanced) was included in each search. The final model's decision threshold was chosen to give the highest F1 score on the out-of-fold development predictions, not on the test set.
+
+\subsection{Tools}
+Data is handled in Python~3 with pandas~\cite{pandas} and NumPy, the statistical tests are performed with SciPy, the models, cross-validation and feature selection are implemented with scikit-learn~\cite{sklearn}, and the figures are generated using matplotlib. This report is being submitted together with the script \texttt{final\_analysis.py}.
+
+\subsection{Changes to the Proposal}
+The vast majority of the changes were already reported in the progress review: songs have been deduplicated by name and artists (81{,}343 songs, down from 89{,}740); the splits are grouped by artist; genre is multi-hot (instead of one-hot); there is a fixed list of 10 genres used for the within-genre tests; target encoding was not needed; and the code is a script (rather than notebooks). New since then, the engineered features are deviations from genre medians, and the search is performed with a small random search instead of a complete search grid, keeping the nested cross-validation affordable.
+
+\section{Literature Review}
+The topic of whether you can predict the success of a song from its content, otherwise called ``hit song science'', dates back about 20 years. Among the first researchers to attempt such a classification were Dhanaraj and Logan~\cite{dhanaraj2005}, who achieved moderate and above-chance accuracy in their classification of hits based on acoustic and lyrical elements. In an intriguing paper entitled ``Hit song science is not yet a science'', Pachet and Roy~\cite{pachet2008} demonstrated that state-of-the-art audio features were not enough to reliably predict popularity on a large database, and warned that previous positive results might not be easily reproduced in other contexts. Herremans, Martens and S{\o}rensen~\cite{herremans2014} reframed the task for dance music, and showed that it is possible to predict the placement (top 10 versus lower) of a song from pure audio descriptors for this class, with logistic regression, decision tree models, and naive Bayes, and that the set of informative descriptors changes over time.
+
+The platform-computed features used in this project and in other recent large-scale studies are the same. Interiano et al.~\cite{interiano2018} examined approximately half a million songs from the U.K.\ from 1985 to 2015, found systematic trends (successful songs were ``happier'', more danceable, and more likely to be female-sounding than other songs), and trained a random forest classifier to distinguish between ``top'' songs and other songs better than chance. Askin and Mauskapf~\cite{askin2017} studied the Billboard Hot 100 with Echo Nest features and found that the most successful songs are typical of their genre but somewhat different from what is common at the time. Instead of hand-crafted features, Yang et al.~\cite{yang2017} turned to a convolutional network that was trained directly on audio, and achieved better hit prediction than feature-based approaches, but at a much greater computational cost.
+
+In the context of this literature, the present project is not an ``audio-engineering'' but a ``data-science'' study, because it is based on the platform's own audio features (not raw audio), it uses popularity as a 0--100 score turned into a top-quartile label, and it covers 114 genres as opposed to one chart. It is not a new algorithm, but a careful, reproducible analysis: explicit hypotheses, effect sizes and $p$-values, genre-stratified comparisons, splits that ensure that each artist is on one side, and an upfront evaluation of the predictive models.
+
+\section{Results}
+\subsection{Exploratory Analysis}
+After cleaning, the median popularity is 35 (mean 35.2, s.d.\ 19.4), and there is a peak at zero and a peak around 20 (Fig.~\ref{fig:eda}a). Genre means range from 2.3 (iranian) and 3.6 (romance) to 59.4 (pop-film) and 61.8 (pop) (Fig.~\ref{fig:eda}b). The strongest correlations between audio features are energy and loudness ($\rho = 0.76$) and energy and acousticness ($\rho = -0.72$), which means that some features contain overlapping information.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_eda}
+\caption{The 81{,}343 cleaned songs. (a)~Distribution of popularity with the cut-off for the ``popular'' class. (b)~The six least and six most popular of the 114 genres based on mean popularity.}
+\label{fig:eda}
+\end{figure*}
+
+\subsection{H1: Acoustic Features}
+After Holm correction, 9 of 10 features were significantly correlated with popularity (tempo is not, $p = 0.70$). So I reject $H_0$ for nine features, but all effects are small (Table~\ref{tab:h1}). The most highly correlated feature is instrumentalness ($\rho = -0.19$). All the others have $|\rho| < 0.10$. The same pattern (instrumentalness $-0.21$) is observed when removing songs with a popularity of 0.
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlation with popularity (81{,}343 songs). Only tempo is not significant after Holm correction.}
+\label{tab:h1}
+\begin{tabular}{lr|lr}
+\hline
+Feature & $\rho$ & Feature & $\rho$\\
+\hline
+instrumentalness & $-0.19$ & duration & $-0.03$\\
+loudness & $+0.09$ & liveness & $-0.03$\\
+speechiness & $-0.09$ & acousticness & $+0.03$\\
+danceability & $+0.08$ & valence & $+0.02$\\
+energy & $-0.03$ & tempo & $0.00$\\
+\hline
+\end{tabular}
+\end{table}
+
+This is not the case within genres (Fig.~\ref{fig:within}). Many of the genre/feature combinations have values as strong as or stronger than overall: 26 of 100 are significant, as high as $\rho = +0.37$ for loudness in classical. There are six features that are significantly positive in one genre and significantly negative in another; for instance, louder songs are more popular in classical, but less popular in country. My own guess on danceability was incorrect: it has no significance in pop ($\rho = +0.06$), but it does in classical ($\rho = +0.26$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_within_genre}
+\caption{Spearman correlation between each audio feature and popularity in each of the 10 genres (481--873 songs per genre). A star (*) means that the correlation is significant after Holm correction within that genre.}
+\label{fig:within}
+\end{figure*}
+
+\subsection{H2: Key Mode}
+Major songs (mean 35.18, $n = 51{,}455$) and minor songs (mean 35.36, $n = 29{,}888$) are not significantly different (Welch $t = -1.27$, $p = 0.20$, Cohen's $d = -0.01$). Hence I do not reject the null hypothesis. The significant result in the proposal came from the repeated songs. The same answer is achieved if the least popular release ($p = 0.17$) or the first listed release ($p = 0.16$) is kept. If we remove songs of popularity 0, we get $p = 0.02$, but the effect is still minimal ($d = -0.02$). The higher mean is found in minor songs for 8 of the 10 study genres, but only rock is significant after Holm correction (49.0 vs.\ 39.5, $d = -0.26$, adjusted $p = 0.03$). My musician's theory that ``happy'' major songs are more popular is not confirmed.
+
+\subsection{H3: Genre}
+Clearly, genre matters. The one-way ANOVA yields $F = 437.0$ and the Kruskal-Wallis test yields $H = 36{,}338$ (both $p < 10^{-300}$), so I reject $H_0$. The effect size, $\eta^2 = 0.33$, suggests that approximately one third of the variance of popularity is associated with genre. There are 6{,}441 genre pairings, 5{,}334 of which are shown to be significantly different by Tukey HSD.
+
+\subsection{Contingency Tables and Explicit Songs}
+All three $\chi^2$ tests with the popular label are significant after Holm correction, but the effects are small: explicit ($\chi^2 = 323.3$, df 1, Cram\'er's $V = 0.06$), time signature ($\chi^2 = 158.2$, df 4, $V = 0.04$) and mode ($\chi^2 = 29.4$, df 1, $V = 0.02$). The mode table shows a real but very small difference at the top of the distribution, even though the means are approximately equal: 27.6\% of minor songs are popular, and 25.9\% of major songs are popular.
+
+Explicit songs (8.6\% of all songs) are more popular on average (39.4 vs.\ 34.9, $d = 0.23$, $p < 10^{-60}$). There are some genres with a high explicit content (over 10\% of the songs in 31 genres and 66\% of the songs in comedy). Thus, I tested the gap in the study genres that have at least 20 explicit songs (Table~\ref{tab:explicit}). Explicit songs are significantly more popular in five genres, with medium to large effects (r-n-b $d = 0.83$, latin $0.64$), but are significantly less popular in hip-hop ($d = -0.52$), the study genre with the most explicit songs. For the 92 genres that have at least 5 explicit and 5 clean songs, the explicit songs are on average 3.1 points more popular, and have the higher mean in 66\% of the genres. So it's not just a genre effect, but the direction of the effect depends on the genre.
+
+\begin{table}[t]
+\centering
+\caption{Average popularity of explicit and clean songs in the study genres with 20 or more explicit songs (Welch $t$-test, Holm-adjusted).}
+\label{tab:explicit}
+\begin{tabular}{lrrrrl}
+\hline
+Genre & $n_{\text{expl.}}$ & Explicit & Clean & $d$ & adj.\ $p$\\
+\hline
+r-n-b & 70 & 54.2 & 41.1 & $+0.83$ & $<0.001$\\
+latin & 52 & 37.2 & 17.5 & $+0.64$ & 0.003\\
+country & 30 & 41.0 & 27.3 & $+0.45$ & 0.001\\
+pop & 55 & 72.5 & 61.0 & $+0.45$ & 0.007\\
+metal & 126 & 60.0 & 53.0 & $+0.30$ & 0.003\\
+rock & 34 & 49.0 & 42.2 & $+0.18$ & 0.60\\
+edm & 73 & 50.7 & 51.0 & $-0.01$ & 0.94\\
+hip-hop & 180 & 41.8 & 55.6 & $-0.52$ & $<0.001$\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Feature Engineering \& Selection}
+The models weren't helped by the engineered ``distance from the genre'' features. Typicality distance is only weakly associated with popularity ($\rho = -0.09$; songs that are very different from the usual genre sound are slightly less popular), and tempo relative to the genre median is unrelated ($\rho = -0.02$). The engineered features are the most informative about the popular label (instrumentalness relative to the genre: 0.064 nats, compared with at most 0.010 for any raw audio feature), but most of this is simply genre information in disguise: the raw value minus the difference gives back the genre median. For comparison, the mutual information of the first listed genre is 0.164.
+
+In RFECV with a random forest, the AUC with all 25 audio and engineered features was 0.77, an improvement from 0.71 when only using 3 features, and no smaller set of features was superior, so all 25 were kept (Fig.~\ref{fig:features}b). The 0.77 is greater than the 0.70 of the raw audio features for the same reason as above. Adding the engineered features to the audio + genre model made no significant difference in the nested-CV AUC, either with gradient boosting ($-0.001$, paired $t = -1.69$, $p = 0.17$) or with logistic regression ($+0.002$, Holm-adjusted $p = 0.07$). For simplicity, I used the audio + genre features for the final model, as the trees already learn genre-specific splits from the raw features and genre columns. The relationship between energy and loudness is strong ($\rho = 0.76$), and so is the one between energy and acousticness ($\rho = -0.72$), but RFECV did not remove any of them.
+
+\subsection{Model Comparison Using Nested Cross-Validation (H4)}
+The results of the nested CV on the 65{,}074 development songs are presented in Table~\ref{tab:nested} and Fig.~\ref{fig:models}. The ranking remains unchanged compared to the untuned first look in the progress review, and tuning added just a bit (gradient boosting on audio + genre went from 0.861 to 0.865). AUC: 0.70 for audio alone, 0.85 for genre alone, 0.865 for audio + genre.
+
+\begin{table}[t]
+\centering
+\caption{Nested-CV ROC-AUC (mean $\pm$ s.d.\ across the 5 outer folds, grouped by artist; development songs only). PR-AUC in parentheses; random guessing gives 0.265.}
+\label{tab:nested}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\hline
+Features & Logistic & Random forest & Boosting\\
+\hline
+audio & .639$\pm$.008 (.38) & .698$\pm$.003 (.44) & .699$\pm$.004 (.44)\\
+genre & .839$\pm$.013 (.64) & .845$\pm$.011 (.66) & .848$\pm$.013 (.66)\\
+audio + genre & .844$\pm$.011 (.65) & .860$\pm$.009 (.69) & \textbf{.865}$\pm$.010 (.70)\\
++ engineered & .846$\pm$.011 (.66) & .860$\pm$.008 (.69) & .864$\pm$.009 (.69)\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_models}
+\caption{Nested-CV ROC-AUC of the three models on the four sets of features (error bars: s.d.\ across the outer folds).}
+\label{fig:models}
+\end{figure}
+
+H4 is supported. The best model (gradient boosting, audio + genre) is well above 0.5 ($t = 85.4$, Holm-adjusted $p < 0.001$), and so I reject $H_0$. The non-linear models beat logistic regression on audio + genre: gradient boosting by 0.021 AUC ($t = 15.8$, adjusted $p < 0.001$) and the random forest by 0.016 ($t = 8.5$, adjusted $p = 0.004$), and gradient boosting beats the random forest ($t = 6.6$, adjusted $p = 0.008$). With the addition of the audio, the AUC is improved by 0.017 ($t = 9.8$, adjusted $p = 0.003$), so audio really does provide some information above and beyond the genre. The tests are only done on 5 folds, which is a small number of degrees of freedom, but the differences are uniform in each fold. Balanced class weights were chosen in every fold for the gradient boosting model on audio + genre.
+
+\subsection{Final Evaluation on the Held-Out Test Set}
+The final model (gradient boosting on audio + genre, learning rate 0.05, 400 iterations, 31 leaves, minimum leaf size 20, and balanced class weights) was tuned again on all of the development songs and then tested once on the 16{,}269 test songs from 3{,}516 artists it had never seen. Its test ROC-AUC is \textbf{0.850} (95\% bootstrap interval over artists: 0.832--0.867), and its PR-AUC is 0.658, versus 0.265 for random guessing. This test AUC is slightly lower than the nested-CV estimate (0.865), but still within the interval. The ranking of the feature sets and models from the cross-validation process remains the same on the test set, as shown in Table~\ref{tab:test}.
+
+\begin{table}[t]
+\centering
+\caption{Results on the test set (16{,}269 songs, used once). Each model was tuned and trained on all the development songs.}
+\label{tab:test}
+\begin{tabular}{llcc}
+\hline
+Features & Model & ROC-AUC & PR-AUC\\
+\hline
+audio & gradient boosting & 0.710 & 0.457\\
+genre & gradient boosting & 0.839 & 0.632\\
+audio + genre & logistic regression & 0.827 & 0.614\\
+audio + genre & random forest & 0.849 & 0.660\\
+audio + genre & \textbf{gradient boosting} & \textbf{0.850} & 0.658\\
++ engineered & gradient boosting & 0.852 & 0.663\\
+\hline
+\end{tabular}
+\end{table}
+
+At the default threshold of 0.5, the model has an accuracy of 0.767 (majority class: 0.735), precision 0.543, recall 0.743 and F1 0.628. The threshold selected on the development predictions (0.538) attains, on the test set, a precision of 0.565, a recall of 0.689, an accuracy of 0.777 and an F1 of 0.621 (Table~\ref{tab:confusion}). It gives away a little of the recall for precision, but doesn't improve the F1 on the test set. Fig.~\ref{fig:test}c illustrates that the predicted probabilities are too high (by up to 0.22 in one bin): this is the price of the balanced class weights, which help in ranking but pull the probabilities upward. Although the ranking is still very fine, the probabilities must be recalibrated before they can be read as chances. In the sensitivity tests, the result is robust: the test AUC is 0.860 without the songs of popularity 0, and 0.856 for songs that only have one genre.
+
+\begin{table}[t]
+\centering
+\caption{Confusion matrix for the test set at the threshold selected on the development set (0.538).}
+\label{tab:confusion}
+\begin{tabular}{lcc}
+\hline
+ & Predicted not popular & Predicted popular\\
+\hline
+Actually not popular & 9{,}669 & 2{,}290\\
+Actually popular & 1{,}339 & 2{,}971\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig6_test}
+\caption{The final check on the held-out test set (gradient boosting). (a)~ROC and (b)~precision-recall curves for audio only, genre only and audio + genre (area in parentheses; dashed: chance). (c)~Calibration of the final model in ten equal-size bins: the predictions are too high, due to the balanced class weights.}
+\label{fig:test}
+\end{figure*}
+
+The origin of the predictive power is confirmed by permutation importance on the test set (Fig.~\ref{fig:features}a). Shuffling all 114 genre columns together lowers the test AUC by 0.303, while the most important single audio features lower it by less than 0.01 each: duration (0.009), energy (0.008), loudness (0.007), acousticness (0.006) and instrumentalness (0.005). Mode and key matter almost not at all (0.0001 or so).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig5_features}
+\caption{(a)~Permutation importance of the final model on the test set (mean drop in ROC-AUC over 5 shuffles; the 114 genre columns are shuffled as one block; the three smallest features are not shown). (b)~RFECV with a random forest on the 25 audio and engineered features: no smaller set of features performs better than all 25.}
+\label{fig:features}
+\end{figure*}
+
+\subsection{Popularity Score Regression}
+In the second task, if the development mean is predicted every time, the test MAE is 16.2. With audio only, it goes down to 14.0 ($R^2 = 0.16$, gradient boosting), and with audio + genre to 10.4 ($R^2 = 0.41$). The random forest has $R^2 = 0.40$ and the ridge regression 0.38. The cross-validation $R^2$ was nearly identical for gradient boosting with audio + genre ($R^2 = 0.42$). Adding the engineered features made no difference (0.408 vs.\ 0.409). That the best model accounts for less than 50\% of the variance in the score is consistent with the classification results.
+
+\subsection{Genre Analysis of Errors}
+I computed the test AUC of the final model inside each genre with at least 15 popular and 15 non-popular test songs (84 genres, Fig.~\ref{fig:genreauc}) to see where the final model breaks down. The median AUC inside a single genre is just 0.66, and 61\% of the genres have AUCs lower than 0.70. It ranks songs well inside sleep (0.93), garage (0.92) and groove (0.85), and no better than chance inside dancehall (0.43), sertanejo (0.48), guitar (0.48), latin (0.48) and indian (0.48). In other words, the overall AUC of 0.85 is mainly due to the genre information, while inside a genre the audio features give only a modest ranking. The average difference between the mean predicted probability and the actual popular rate within genres is 0.17.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig7_genre_auc}
+\caption{Test ROC-AUC (area under the curve) of the final model for each of the 84 genres having at least 15 popular and 15 non-popular test songs.}
+\label{fig:genreauc}
+\end{figure}
+
+\subsection{Summary of Hypotheses}
+The decision for each hypothesis is detailed in Table~\ref{tab:summary}.
+
+\begin{table}[t]
+\centering
+\caption{Results of the four hypotheses ($\alpha = 0.05$, Holm-adjusted).}
+\label{tab:summary}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.16\columnwidth}p{0.3\columnwidth}p{0.44\columnwidth}}
+\hline
+Hypothesis & Decision & Evidence\\
+\hline
+H1 & Reject $H_0$ for 9 of 10 features & all $|\rho| \le 0.19$; signs change between genres\\
+H2 & Fail to reject $H_0$ & $p = 0.20$, $d = -0.01$\\
+H3 & Reject $H_0$ & $F = 437$, $\eta^2 = 0.33$\\
+H4 & Reject $H_0$; trees beat LR & test AUC 0.850; GB beats LR by 0.021 AUC\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+The aim of this project was to examine what measurable properties of a song on Spotify correlate with that song's popularity. It uses explicit hypotheses, and every $p$-value is accompanied by an effect size. Models are tuned and evaluated using nested cross-validation and one test using held-out songs by unseen artists. The answer to the research question is: popularity is only partially predictable, mainly through genre. All but one of the audio features, the tempo, show some statistically significant, although small, correlation with popularity, and many of them correlate in opposing ways across genres. My two musician's guesses proved to be incorrect: major-key songs are not more popular than minor-key songs, and danceability doesn't matter in pop music, yet it does in classical. A third of the variation is explained by genre. Gradient boosting on audio + genre is best, with a test AUC of 0.850 (0.71 with ``pure'' audio). Non-linear models outperform logistic regression, and a small but significant 0.017 AUC over genre is obtained by adding audio. The model, however, only moderately ranks songs within a single genre (median AUC 0.66), and the regression explains 41\% of the variance in the score.
+
+\textbf{Restrictions.} The data is from 2022 and represents a snapshot of 1{,}000 tracks in each genre, so the size of each genre is a sample and not what the market is actually doing. Part of the strength of genre could come from that. None of these results are causal, as other factors not included in the data may influence popularity, such as the artist's reputation, marketing, placement in playlists, release date and lyrics. If the popularity is 0, it is basically a song that hasn't been streamed in recent times; without these songs, the results are not significantly different. The class weights lead to over-predicted probabilities for the final model. Also, the significance tests between models are based on only 5 folds.
+
+\textbf{Looking ahead.} The next steps are obvious: artist and release date features are probably the biggest ones missing; training the models within each genre (where the audio features are thought to play a role); calibrating the probabilities, e.g., using isotonic regression; and learning audio embeddings from the raw sound, as in~\cite{yang2017}, to see if richer descriptions of the sound can do better than the platform's ten summary numbers.
+
+\section{Abbreviations and Acronyms}
+\begin{tabular}{@{}ll@{}}
+ANOVA & Analysis of Variance\\
+AUC & Area Under the Curve\\
+CV & Cross-Validation\\
+EDA & Exploratory Data Analysis\\
+GB & Gradient Boosting\\
+HSD & Honestly Significant Difference (Tukey)\\
+LR & Logistic Regression\\
+MAE & Mean Absolute Error\\
+PR & Precision-Recall\\
+RF & Random Forest\\
+RFECV & Recursive Feature Elimination with CV\\
+ROC & Receiver Operating Characteristic\\
+\end{tabular}
+
+\input{bib_part}
+\end{document}
