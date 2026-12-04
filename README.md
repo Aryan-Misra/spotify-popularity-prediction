@@ -29,3 +29,36 @@ Every random step uses seed 0.
 
 If the data file is missing, download `spotify_tracks.csv` from
 https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset and put it in `data/`.
+
+## Ask the project questions (LLM + retrieval)
+
+`rag/` adds a retrieval-augmented generation (RAG) assistant that answers plain-English questions about this
+project and the dataset, citing the passages it used. It runs locally on one GPU.
+
+- **Retrieval:** the report (split into ~120-word chunks) and one text card per track (89,740 unique tracks,
+  genres merged across duplicate rows) are embedded with Sentence Transformers (`all-MiniLM-L6-v2`) and
+  searched by cosine similarity. Song cards are only passed to the model when a song matches strongly, so
+  they don't distract it on questions about the analysis.
+- **Generation:** `Qwen/Qwen2.5-1.5B-Instruct` (Hugging Face Transformers, fp16) answers from the retrieved
+  passages only, cites them as `[R#]`/`[S#]`, and says "I don't know based on the project data" when the
+  context doesn't contain the answer.
+
+```
+pip install -r rag/requirements.txt
+python rag/ask.py "What test ROC-AUC did the best model reach?"
+python rag/ask.py          # interactive
+python rag/evaluate.py     # writes rag/eval_results.json
+```
+
+### Evaluation (`rag/evaluate.py`, scored automatically)
+
+| Check | Result |
+|---|---|
+| Questions about the report with known answers | 9 / 10 |
+| Song lookups, 100 random tracks (seed 0): right track retrieved in top 5 | 100 / 100 |
+| Song lookups: exact popularity stated in the answer | 100 / 100 |
+| Unanswerable questions correctly declined | 4 / 5 |
+
+Remaining errors: it misstates the popularity threshold (says 32 instead of 49), and it answers one
+unanswerable question ("what did the reviewers score it?") instead of declining. Every answer is in
+`rag/eval_results.json`.
