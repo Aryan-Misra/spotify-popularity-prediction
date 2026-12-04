@@ -1,0 +1,133 @@
+{
+ "endpoint": "https://5zlwf4cjq264gkpvod3d5ntam40tovkq.lambda-url.us-east-1.on.aws/",
+ "cases": 25,
+ "max_abs_diff": 5e-05,
+ "all_match": true,
+ "results": [
+  {
+   "track": "Yoga Bakgrundsmusik - Avslappning Sound",
+   "expected": 0.3391,
+   "lambda": 0.3391
+  },
+  {
+   "track": "Trail of Tears - The Budos Band",
+   "expected": 0.1691,
+   "lambda": 0.1691
+  },
+  {
+   "track": "The Old Man - Phil Coulter",
+   "expected": 0.2554,
+   "lambda": 0.2554
+  },
+  {
+   "track": "Call Me A Dog - Temple Of The Dog",
+   "expected": 0.8341,
+   "lambda": 0.8341
+  },
+  {
+   "track": "Caterpillar (feat. Eminem & King Green) - Royce Da 5'9\"",
+   "expected": 0.832,
+   "lambda": 0.832
+  },
+  {
+   "track": "Сердце моё - Vladimir Troshin",
+   "expected": 0.0065,
+   "lambda": 0.0065
+  },
+  {
+   "track": "Night Blue Skies - Midnight Smoothie",
+   "expected": 0.037,
+   "lambda": 0.037
+  },
+  {
+   "track": "Imagine - Acoustic - Ben Platt",
+   "expected": 0.4996,
+   "lambda": 0.4996
+  },
+  {
+   "track": "All I Want Is to Be With You - John Mayer",
+   "expected": 0.6471,
+   "lambda": 0.6471
+  },
+  {
+   "track": "Fixação - Ao Vivo - Kid Abelha",
+   "expected": 0.094,
+   "lambda": 0.094
+  },
+  {
+   "track": "Tell Me Lies - Swingin' Utters",
+   "expected": 0.0622,
+   "lambda": 0.0622
+  },
+  {
+   "track": "a.m.3:21 - yama",
+   "expected": 0.6301,
+   "lambda": 0.6301
+  },
+  {
+   "track": "All That Remained Pt.2 - Siavash Amini",
+   "expected": 0.0034,
+   "lambda": 0.0034
+  },
+  {
+   "track": "Komm Zigany (auch ich war einst ein feiner Csárdáskavalier) - Emmerich Kálmán",
+   "expected": 0.218,
+   "lambda": 0.218
+  },
+  {
+   "track": "Lintang - Netral",
+   "expected": 0.442,
+   "lambda": 0.442
+  },
+  {
+   "track": "Carnaval de Yungay - Rolando Carrasco Segovia",
+   "expected": 0.0453,
+   "lambda": 0.0453
+  },
+  {
+   "track": "Medley Vale das Sombras - Mc Vzs",
+   "expected": 0.5323,
+   "lambda": 0.5323
+  },
+  {
+   "track": "The Light Is Always On - Aneesh Gera Remix - BT",
+   "expected": 0.4353,
+   "lambda": 0.4353
+  },
+  {
+   "track": "In Love Again - Oscar Roland",
+   "expected": 0.4099,
+   "lambda": 0.4099
+  },
+  {
+   "track": "Straight To Video - Mindless Self Indulgence",
+   "expected": 0.4987,
+   "lambda": 0.4987
+  },
+  {
+   "track": "Endlessly - Omar Apollo",
+   "expected": 0.6364,
+   "lambda": 0.6364
+  },
+  {
+   "track": "deja vu - Olivia Rodrigo",
+   "expected": 0.9111,
+   "lambda": 0.9111
+  },
+  {
+   "track": "Dias de Elias - Lauriete",
+   "expected": 0.0507,
+   "lambda": 0.0507
+  },
+  {
+   "track": "Ishtar - Aril Brikha",
+   "expected": 0.0136,
+   "lambda": 0.0136
+  },
+  {
+   "track": "Mit Jaaye Gham (Dum Maaro Dum) - Pritam",
+   "expected": 0.4619,
+   "lambda": 0.4619
+  }
+ ]
+}

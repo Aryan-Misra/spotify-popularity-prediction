@@ -1,0 +1,586 @@
+{
+ "test_songs": 16269,
+ "max_abs_diff_vs_sklearn": 0.0,
+ "matches_cached_test_probs": true,
+ "test_auc_pure_python": 0.8503,
+ "lambda_cases": [
+  {
+   "song": {
+    "danceability": 0.191,
+    "energy": 0.146,
+    "valence": 0.0384,
+    "tempo": 118.384,
+    "loudness": -20.977,
+    "speechiness": 0.0389,
+    "acousticness": 0.966,
+    "instrumentalness": 0.92,
+    "liveness": 0.117,
+    "duration_ms": 237029.0,
+    "mode": 0.0,
+    "key": 11.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "sleep"
+    ]
+   },
+   "track": "Yoga Bakgrundsmusik - Avslappning Sound",
+   "expected_prob": 0.33906334918871694
+  },
+  {
+   "song": {
+    "danceability": 0.532,
+    "energy": 0.641,
+    "valence": 0.604,
+    "tempo": 96.142,
+    "loudness": -6.999,
+    "speechiness": 0.0274,
+    "acousticness": 0.0235,
+    "instrumentalness": 0.922,
+    "liveness": 0.103,
+    "duration_ms": 162360.0,
+    "mode": 0.0,
+    "key": 0.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "afrobeat"
+    ]
+   },
+   "track": "Trail of Tears - The Budos Band",
+   "expected_prob": 0.16914520170844294
+  },
+  {
+   "song": {
+    "danceability": 0.388,
+    "energy": 0.177,
+    "valence": 0.169,
+    "tempo": 95.889,
+    "loudness": -17.333,
+    "speechiness": 0.0308,
+    "acousticness": 0.802,
+    "instrumentalness": 0.392,
+    "liveness": 0.133,
+    "duration_ms": 255866.0,
+    "mode": 1.0,
+    "key": 7.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "new-age",
+     "opera"
+    ]
+   },
+   "track": "The Old Man - Phil Coulter",
+   "expected_prob": 0.25535136364265987
+  },
+  {
+   "song": {
+    "danceability": 0.294,
+    "energy": 0.591,
+    "valence": 0.327,
+    "tempo": 146.259,
+    "loudness": -9.712,
+    "speechiness": 0.038,
+    "acousticness": 0.153,
+    "instrumentalness": 0.0,
+    "liveness": 0.126,
+    "duration_ms": 304506.0,
+    "mode": 1.0,
+    "key": 7.0,
+    "time_signature": 3.0,
+    "explicit": false,
+    "genres": [
+     "grunge"
+    ]
+   },
+   "track": "Call Me A Dog - Temple Of The Dog",
+   "expected_prob": 0.8341092382009266
+  },
+  {
+   "song": {
+    "danceability": 0.706,
+    "energy": 0.745,
+    "valence": 0.598,
+    "tempo": 91.08,
+    "loudness": -5.97,
+    "speechiness": 0.441,
+    "acousticness": 0.136,
+    "instrumentalness": 0.0,
+    "liveness": 0.268,
+    "duration_ms": 283076.0,
+    "mode": 0.0,
+    "key": 10.0,
+    "time_signature": 4.0,
+    "explicit": true,
+    "genres": [
+     "hardcore"
+    ]
+   },
+   "track": "Caterpillar (feat. Eminem & King Green) - Royce Da 5'9\"",
+   "expected_prob": 0.8320274314407207
+  },
+  {
+   "song": {
+    "danceability": 0.516,
+    "energy": 0.363,
+    "valence": 0.629,
+    "tempo": 127.347,
+    "loudness": -11.595,
+    "speechiness": 0.0358,
+    "acousticness": 0.79,
+    "instrumentalness": 7.83e-05,
+    "liveness": 0.318,
+    "duration_ms": 185466.0,
+    "mode": 1.0,
+    "key": 8.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "romance"
+    ]
+   },
+   "track": "Сердце моё - Vladimir Troshin",
+   "expected_prob": 0.006529992613143358
+  },
+  {
+   "song": {
+    "danceability": 0.543,
+    "energy": 0.602,
+    "valence": 0.527,
+    "tempo": 84.985,
+    "loudness": -10.862,
+    "speechiness": 0.0646,
+    "acousticness": 0.00768,
+    "instrumentalness": 0.867,
+    "liveness": 0.191,
+    "duration_ms": 128440.0,
+    "mode": 1.0,
+    "key": 1.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "study"
+    ]
+   },
+   "track": "Night Blue Skies - Midnight Smoothie",
+   "expected_prob": 0.03699780503279272
+  },
+  {
+   "song": {
+    "danceability": 0.617,
+    "energy": 0.227,
+    "valence": 0.367,
+    "tempo": 94.101,
+    "loudness": -9.59,
+    "speechiness": 0.0321,
+    "acousticness": 0.815,
+    "instrumentalness": 0.0,
+    "liveness": 0.102,
+    "duration_ms": 181914.0,
+    "mode": 1.0,
+    "key": 1.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "show-tunes"
+    ]
+   },
+   "track": "Imagine - Acoustic - Ben Platt",
+   "expected_prob": 0.4995502577037246
+  },
+  {
+   "song": {
+    "danceability": 0.522,
+    "energy": 0.426,
+    "valence": 0.304,
+    "tempo": 93.049,
+    "loudness": -7.445,
+    "speechiness": 0.0242,
+    "acousticness": 0.106,
+    "instrumentalness": 0.674,
+    "liveness": 0.224,
+    "duration_ms": 244200.0,
+    "mode": 1.0,
+    "key": 0.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "singer-songwriter",
+     "songwriter"
+    ]
+   },
+   "track": "All I Want Is to Be With You - John Mayer",
+   "expected_prob": 0.6471102238234564
+  },
+  {
+   "song": {
+    "danceability": 0.619,
+    "energy": 0.656,
+    "valence": 0.358,
+    "tempo": 125.035,
+    "loudness": -7.574,
+    "speechiness": 0.0279,
+    "acousticness": 0.414,
+    "instrumentalness": 0.0,
+    "liveness": 0.736,
+    "duration_ms": 184266.0,
+    "mode": 0.0,
+    "key": 11.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "mpb",
+     "r-n-b"
+    ]
+   },
+   "track": "Fixação - Ao Vivo - Kid Abelha",
+   "expected_prob": 0.09396578722096956
+  },
+  {
+   "song": {
+    "danceability": 0.47,
+    "energy": 0.984,
+    "valence": 0.834,
+    "tempo": 119.7,
+    "loudness": -3.628,
+    "speechiness": 0.0609,
+    "acousticness": 0.000389,
+    "instrumentalness": 0.000674,
+    "liveness": 0.726,
+    "duration_ms": 129600.0,
+    "mode": 1.0,
+    "key": 9.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "power-pop"
+    ]
+   },
+   "track": "Tell Me Lies - Swingin' Utters",
+   "expected_prob": 0.06223787373078444
+  },
+  {
+   "song": {
+    "danceability": 0.634,
+    "energy": 0.736,
+    "valence": 0.752,
+    "tempo": 110.169,
+    "loudness": -5.006,
+    "speechiness": 0.109,
+    "acousticness": 0.295,
+    "instrumentalness": 0.00011,
+    "liveness": 0.215,
+    "duration_ms": 208409.0,
+    "mode": 0.0,
+    "key": 5.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "j-pop"
+    ]
+   },
+   "track": "a.m.3:21 - yama",
+   "expected_prob": 0.6300986118045214
+  },
+  {
+   "song": {
+    "danceability": 0.0625,
+    "energy": 0.12,
+    "valence": 0.0303,
+    "tempo": 70.564,
+    "loudness": -18.843,
+    "speechiness": 0.0452,
+    "acousticness": 0.938,
+    "instrumentalness": 0.945,
+    "liveness": 0.0874,
+    "duration_ms": 297172.0,
+    "mode": 0.0,
+    "key": 2.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "iranian"
+    ]
+   },
+   "track": "All That Remained Pt.2 - Siavash Amini",
+   "expected_prob": 0.003423966100960576
+  },
+  {
+   "song": {
+    "danceability": 0.291,
+    "energy": 0.274,
+    "valence": 0.195,
+    "tempo": 63.974,
+    "loudness": -13.882,
+    "speechiness": 0.0341,
+    "acousticness": 0.922,
+    "instrumentalness": 0.018,
+    "liveness": 0.239,
+    "duration_ms": 255240.0,
+    "mode": 1.0,
+    "key": 10.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "opera"
+    ]
+   },
+   "track": "Komm Zigany (auch ich war einst ein feiner Csárdáskavalier) - Emmerich Kálmán",
+   "expected_prob": 0.21803898924859388
+  },
+  {
+   "song": {
+    "danceability": 0.493,
+    "energy": 0.832,
+    "valence": 0.295,
+    "tempo": 127.047,
+    "loudness": -6.338,
+    "speechiness": 0.141,
+    "acousticness": 0.00983,
+    "instrumentalness": 0.0326,
+    "liveness": 0.107,
+    "duration_ms": 184000.0,
+    "mode": 1.0,
+    "key": 2.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "punk-rock"
+    ]
+   },
+   "track": "Lintang - Netral",
+   "expected_prob": 0.4420118191653503
+  },
+  {
+   "song": {
+    "danceability": 0.607,
+    "energy": 0.473,
+    "valence": 0.936,
+    "tempo": 147.308,
+    "loudness": -15.38,
+    "speechiness": 0.0453,
+    "acousticness": 0.891,
+    "instrumentalness": 0.959,
+    "liveness": 0.107,
+    "duration_ms": 112047.0,
+    "mode": 0.0,
+    "key": 9.0,
+    "time_signature": 3.0,
+    "explicit": false,
+    "genres": [
+     "guitar"
+    ]
+   },
+   "track": "Carnaval de Yungay - Rolando Carrasco Segovia",
+   "expected_prob": 0.04532557495563087
+  },
+  {
+   "song": {
+    "danceability": 0.839,
+    "energy": 0.535,
+    "valence": 0.76,
+    "tempo": 111.949,
+    "loudness": -4.714,
+    "speechiness": 0.45,
+    "acousticness": 0.407,
+    "instrumentalness": 0.0,
+    "liveness": 0.202,
+    "duration_ms": 295714.0,
+    "mode": 1.0,
+    "key": 1.0,
+    "time_signature": 4.0,
+    "explicit": true,
+    "genres": [
+     "funk"
+    ]
+   },
+   "track": "Medley Vale das Sombras - Mc Vzs",
+   "expected_prob": 0.532267282476016
+  },
+  {
+   "song": {
+    "danceability": 0.6,
+    "energy": 0.746,
+    "valence": 0.177,
+    "tempo": 122.011,
+    "loudness": -7.697,
+    "speechiness": 0.0392,
+    "acousticness": 0.0972,
+    "instrumentalness": 0.0497,
+    "liveness": 0.391,
+    "duration_ms": 279323.0,
+    "mode": 1.0,
+    "key": 7.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "trance"
+    ]
+   },
+   "track": "The Light Is Always On - Aneesh Gera Remix - BT",
+   "expected_prob": 0.4352739326287182
+  },
+  {
+   "song": {
+    "danceability": 0.47,
+    "energy": 0.0485,
+    "valence": 0.181,
+    "tempo": 90.176,
+    "loudness": -16.931,
+    "speechiness": 0.0516,
+    "acousticness": 0.973,
+    "instrumentalness": 0.923,
+    "liveness": 0.109,
+    "duration_ms": 177191.0,
+    "mode": 1.0,
+    "key": 4.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "guitar"
+    ]
+   },
+   "track": "In Love Again - Oscar Roland",
+   "expected_prob": 0.40991883313725885
+  },
+  {
+   "song": {
+    "danceability": 0.511,
+    "energy": 0.774,
+    "valence": 0.712,
+    "tempo": 123.061,
+    "loudness": -5.192,
+    "speechiness": 0.139,
+    "acousticness": 0.019,
+    "instrumentalness": 1.19e-06,
+    "liveness": 0.478,
+    "duration_ms": 223426.0,
+    "mode": 0.0,
+    "key": 11.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "industrial"
+    ]
+   },
+   "track": "Straight To Video - Mindless Self Indulgence",
+   "expected_prob": 0.4987237907209186
+  },
+  {
+   "song": {
+    "danceability": 0.59,
+    "energy": 0.687,
+    "valence": 0.843,
+    "tempo": 192.123,
+    "loudness": -7.725,
+    "speechiness": 0.101,
+    "acousticness": 0.658,
+    "instrumentalness": 0.00016,
+    "liveness": 0.117,
+    "duration_ms": 154119.0,
+    "mode": 1.0,
+    "key": 1.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "soul"
+    ]
+   },
+   "track": "Endlessly - Omar Apollo",
+   "expected_prob": 0.6364035599229002
+  },
+  {
+   "song": {
+    "danceability": 0.442,
+    "energy": 0.612,
+    "valence": 0.178,
+    "tempo": 180.917,
+    "loudness": -7.222,
+    "speechiness": 0.112,
+    "acousticness": 0.584,
+    "instrumentalness": 5.7e-06,
+    "liveness": 0.37,
+    "duration_ms": 215506.0,
+    "mode": 1.0,
+    "key": 2.0,
+    "time_signature": 4.0,
+    "explicit": true,
+    "genres": [
+     "pop"
+    ]
+   },
+   "track": "deja vu - Olivia Rodrigo",
+   "expected_prob": 0.9111366675229029
+  },
+  {
+   "song": {
+    "danceability": 0.468,
+    "energy": 0.839,
+    "valence": 0.659,
+    "tempo": 99.147,
+    "loudness": -4.442,
+    "speechiness": 0.0757,
+    "acousticness": 0.487,
+    "instrumentalness": 0.0,
+    "liveness": 0.104,
+    "duration_ms": 484093.0,
+    "mode": 1.0,
+    "key": 2.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "gospel"
+    ]
+   },
+   "track": "Dias de Elias - Lauriete",
+   "expected_prob": 0.05065215082878922
+  },
+  {
+   "song": {
+    "danceability": 0.803,
+    "energy": 0.917,
+    "valence": 0.53,
+    "tempo": 126.008,
+    "loudness": -10.868,
+    "speechiness": 0.0525,
+    "acousticness": 0.00015,
+    "instrumentalness": 0.914,
+    "liveness": 0.119,
+    "duration_ms": 473157.0,
+    "mode": 0.0,
+    "key": 1.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "detroit-techno"
+    ]
+   },
+   "track": "Ishtar - Aril Brikha",
+   "expected_prob": 0.013616503788620497
+  },
+  {
+   "song": {
+    "danceability": 0.747,
+    "energy": 0.921,
+    "valence": 0.671,
+    "tempo": 129.945,
+    "loudness": -3.851,
+    "speechiness": 0.0859,
+    "acousticness": 0.0956,
+    "instrumentalness": 0.000164,
+    "liveness": 0.0367,
+    "duration_ms": 232733.0,
+    "mode": 1.0,
+    "key": 0.0,
+    "time_signature": 4.0,
+    "explicit": false,
+    "genres": [
+     "indian"
+    ]
+   },
+   "track": "Mit Jaaye Gham (Dum Maaro Dum) - Pritam",
+   "expected_prob": 0.4619241602304457
+  }
+ ]
+}
